@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, test } from "bun:test"
-import { __reset, maskPayload, maskText, maskValue, restoreText, restoreToolInput } from "../src/mask"
+import { __reset, maskPayload, maskText, maskValue, restoreRevealBlocks, restoreText, restoreToolInput } from "../src/mask"
 
 beforeEach(() => __reset())
 
@@ -122,6 +122,45 @@ describe("pi tools", () => {
     const ph = placeholder()
     expect(restoreToolInput("find", { pattern: ph, path: "/tmp" })).toEqual({ pattern: ph, path: "/tmp" })
     expect(restoreToolInput("codemode", { code: `const x = "${ph}"` })).toEqual({ code: `const x = "${ph}"` })
+  })
+})
+
+describe("reveal blocks", () => {
+  const fence = "```"
+  const RAW = "sk-" + "reveal-canary-0000000000000000"
+  const unknown = "{" + "{API_KEY_0000000000}" + "}"
+
+  function known(): string {
+    return maskText("API_KEY=" + RAW).match(/\{\{API_KEY_[0-9a-f]{10}\}\}/)![0]!
+  }
+
+  test("resolves a known placeholder and strips the fence", () => {
+    const ph = known()
+    expect(restoreRevealBlocks(`${fence}reveal\nhttp://localhost:3000/?token=${ph}\n${fence}`)).toBe(
+      "http://localhost:3000/?token=" + RAW + "\n",
+    )
+  })
+
+  test("leaves placeholders outside reveal blocks alone", () => {
+    const ph = known()
+    const text = `url: ${ph}`
+    expect(restoreRevealBlocks(text)).toBe(text)
+  })
+
+  test("leaves an unknown placeholder and its fence alone", () => {
+    const text = `${fence}reveal\nhttp://localhost:3000/?token=${unknown}\n${fence}`
+    expect(restoreRevealBlocks(text)).toBe(text)
+  })
+
+  test("ignores other code fences", () => {
+    const ph = known()
+    const text = `${fence}sh\necho ${ph}\n${fence}`
+    expect(restoreRevealBlocks(text)).toBe(text)
+  })
+
+  test("resolves known placeholders in a mixed block", () => {
+    const ph = known()
+    expect(restoreRevealBlocks(`${fence}reveal\n${ph} ${unknown}\n${fence}`)).toBe(`${RAW} ${unknown}\n`)
   })
 })
 

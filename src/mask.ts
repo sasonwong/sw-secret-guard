@@ -339,6 +339,21 @@ export function restoreText(text: string): string {
   })
 }
 
+const REVEAL_BLOCK_RE = /```reveal[^\n]*\r?\n([\s\S]*?)```/g
+
+export function restoreRevealBlocks(text: string): string {
+  return text.replace(REVEAL_BLOCK_RE, (block, body: string) => {
+    let changed = false
+    const resolved = body.replace(PLACEHOLDER_RE, (match) => {
+      const entry = byPlaceholder.get(match)
+      if (!entry) return match
+      changed = true
+      return entry.value
+    })
+    return changed ? resolved : block
+  })
+}
+
 function restoreValue(value: unknown, keyName = ""): unknown {
   if (typeof value === "string") {
     if (OPAQUE_KEYS.has(keyName)) return value

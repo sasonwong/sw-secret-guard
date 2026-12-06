@@ -33,6 +33,18 @@ Objects are walked recursively, so provider payloads are covered as a whole. Sig
 - A placeholder in a file path: rejected.
 - An unknown placeholder: fail closed. Re-read the file in a new session.
 
+## Revealing a value to the user
+
+The model never sees a credential value, so it cannot paste one into an answer on its own. On pi, a fenced `reveal` block is resolved when the assistant message ends:
+
+````markdown
+```reveal
+http://localhost:3000/?token={{TOKEN_<hash>}}
+```
+````
+
+Known placeholders inside the block are replaced and the fence is removed. Placeholders outside it stay masked. The stored answer contains the real value; the next provider request masks it again. OpenCode has no output hook, so there the value is handed over through the tool output or a file.
+
 ## Install
 
 Not published to npm (`"private": true`). Clone it and point both hosts at the checkout.
