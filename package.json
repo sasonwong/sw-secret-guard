@@ -1,0 +1,28 @@
+{
+  "name": "sw-secret-guard",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Mask credentials at the model request boundary, for pi and OpenCode",
+  "type": "module",
+  "license": "MIT",
+  "author": "Sason Wong",
+  "exports": {
+    ".": "./src/opencode.ts",
+    "./pi": "./src/pi.ts",
+    "./core": "./src/mask.ts"
+  },
+  "main": "./src/opencode.ts",
+  "pi": {
+    "extensions": [
+      "./src/pi.ts"
+    ]
+  },
+  "files": [
+    "src/",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "bun test"
+  }
+}
